@@ -61,6 +61,15 @@ async function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('.sheet-wrap')) app.render(); });
   app.render();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // Al llegar una versión nueva, recarga cuando no haya nada a medias.
+    const hadController = !!navigator.serviceWorker.controller;
+    let pending = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      if (document.querySelector('.sheet-wrap')) pending = true;
+      else location.reload();
+    });
+    document.addEventListener('visibilitychange', () => { if (pending && document.hidden) location.reload(); });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 }

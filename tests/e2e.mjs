@@ -179,6 +179,22 @@ await check('Ajustes: exportar, borrar todo e importar recupera todo con fotos',
   assert(exp.stores.kv.find((r) => r.k === 'shopping').v.items[0].price === 6.5, 'la compra va en la copia');
 });
 
+// Tercer escenario: la app funciona sin conexión gracias al service worker.
+const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES' });
+ctx3.setDefaultTimeout(8000);
+const p3 = await ctx3.newPage();
+p3.on('pageerror', (e) => errors.push(e.message));
+await check('sin conexión la app sigue abriendo', async () => {
+  await p3.goto(BASE);
+  await p3.waitForFunction(() => navigator.serviceWorker.getRegistration().then((r) => !!r?.active), null, { timeout: 8000 });
+  await p3.reload();
+  await p3.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await ctx3.setOffline(true);
+  await p3.reload();
+  await p3.locator('#ob, .habit').first().waitFor();
+  await ctx3.setOffline(false);
+});
+
 await check('sin errores en la consola', async () => {
   assert(!errors.length, errors.join(' | '));
 });
