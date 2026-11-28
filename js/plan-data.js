@@ -9,7 +9,7 @@ export const HABITS = [
   { id: 'agua', label: 'Beber 3 L de agua', days: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'sueno', label: 'Dormir 7 h', days: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'entreno', label: 'Entreno o cardio', days: [0, 1, 2, 3, 4], optionalDays: [5] },
-  { id: 'tupper', label: 'Comida de mañana lista, con acumuladores', days: [0, 3, 4] },
+  { id: 'tupper', label: 'Comida de mañana lista', days: [0, 3, 4] },
   { id: 'peso', label: 'Pesarse en ayunas', days: [0, 2, 3] },
   { id: 'cocinar', label: 'Cocinar tuppers', days: [2, 6] },
 ];
@@ -73,10 +73,10 @@ export const WORKDAY_EXTRA = {
 
 // Qué toca cada día de la semana.
 export const DAY_PLAN = [
-  { busy: 'Clase 19:00–21:45', train: 'Mañana: pierna, 1 h 30', short: 'Entreno: pierna', kind: 'gym' },
+  { busy: 'Clase 19:00–21:45', train: 'Por la mañana: pierna, 1 h 30', short: 'Entreno: pierna', kind: 'gym' },
   { busy: 'Trabajo 5:30–19:00; a veces compromiso 20:30', train: '19:15–20:15: bici o elíptica suave, 45 min', short: 'Cardio: bici o elíptica, 45 min', kind: 'cardio' },
-  { busy: 'Clase 19:00–21:45', train: 'Mañana: pecho y espalda, 1 h 30', short: 'Entreno: pecho y espalda', kind: 'gym' },
-  { busy: 'Clase 16:00–21:45', train: 'Mañana: running, 1 h', short: 'Running', kind: 'run' },
+  { busy: 'Clase 19:00–21:45', train: 'Por la mañana: pecho y espalda, 1 h 30', short: 'Entreno: pecho y espalda', kind: 'gym' },
+  { busy: 'Clase 16:00–21:45', train: 'Por la mañana: running, 1 h', short: 'Running', kind: 'run' },
   { busy: 'Trabajo 5:30–19:00; compromiso 21:00', train: '19:15–20:15: hombro y brazos', short: 'Entreno: hombro y brazos', kind: 'gym' },
   { busy: 'Trabajo 5:30–19:00', train: 'Opcional: caminata rápida, 45 min', short: 'Caminata rápida, 45 min (opcional)', kind: 'walk' },
   { busy: 'Libre de entreno', train: 'Descanso y tuppers', short: 'Descanso', kind: 'rest' },

@@ -1,0 +1,64 @@
+import { openDB, requestPersist } from './db.js';
+import { load, state } from './state.js';
+import { renderToday } from './ui/today.js';
+import { renderProgress } from './ui/progress.js';
+import { renderPlan } from './ui/plan.js';
+import { renderShopping } from './ui/shopping.js';
+import { renderSettings } from './ui/settings.js';
+import { renderOnboarding } from './ui/onboarding.js';
+import { esc } from './ui/html.js';
+
+const ROUTES = { hoy: renderToday, progreso: renderProgress, plan: renderPlan, compra: renderShopping, ajustes: renderSettings };
+const root = document.getElementById('app');
+const tabs = document.getElementById('tabs');
+let current = null;
+
+const routeName = () => (ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'hoy');
+
+const app = {
+  render() {
+    root.onclick = root.onchange = root.oninput = root.onsubmit = null;
+    if (!state.settings.startWeight) {
+      tabs.hidden = true;
+      current = 'bienvenida';
+      renderOnboarding(root, app);
+      return;
+    }
+    tabs.hidden = false;
+    const name = routeName();
+    for (const a of tabs.querySelectorAll('a')) {
+      if (a.dataset.tab === name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+    ROUTES[name](root, app);
+    if (name !== current) scrollTo(0, 0);
+    current = name;
+  },
+};
+
+function fatal(err) {
+  tabs.hidden = true;
+  root.innerHTML = `<section class="fatal"><h1>No se pueden guardar datos</h1>
+    <p>Este navegador no deja guardar datos aquí. Suele pasar en modo privado: abre la app en una ventana normal.</p>
+    <p class="small">${esc(err?.message ?? err)}</p></section>`;
+}
+
+async function start() {
+  try {
+    await openDB();
+    await load();
+  } catch (err) {
+    fatal(err);
+    return;
+  }
+  requestPersist();
+  addEventListener('hashchange', () => app.render());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('.sheet-wrap')) app.render(); });
+  app.render();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+window.addEventListener('error', (e) => console.error(e.error ?? e.message));
+start();
