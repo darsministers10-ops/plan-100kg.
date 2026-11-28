@@ -340,6 +340,17 @@ table.data .r { text-align: right; font-variant-numeric: tabular-nums; white-spa
 .fatal { padding: 40px 0; text-align: center; }
 .fatal p { color: var(--mute); margin-top: 10px; }
 
+/* Saludo y frase */
+.phrase { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--lime); color: var(--ink); font-size: 15px; font-style: italic; }
+.welcome { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(8, 12, 10, .92); opacity: 0; transition: opacity .25s ease; }
+.welcome.open { opacity: 1; }
+.welcome-card { width: min(440px, 100%); transform: translateY(12px); transition: transform .25s ease; }
+.welcome.open .welcome-card { transform: none; }
+.welcome h1 { font-size: 36px; margin-top: 6px; }
+.welcome-line { color: var(--flame); font-weight: 700; margin-top: 10px; font-size: 17px; }
+.welcome blockquote { margin: 22px 0; padding-left: 14px; border-left: 3px solid var(--lime); font-size: 20px; line-height: 1.4; font-style: italic; }
+.welcome form { margin-top: 8px; }
+
 /* Resumen semanal */
 .sum-big { font-size: 22px; font-weight: 600; }
 .sum-big b { font-size: 44px; color: var(--lime); margin-right: 4px; }

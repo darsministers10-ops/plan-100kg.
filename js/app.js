@@ -8,6 +8,7 @@ import { renderSettings } from './ui/settings.js';
 import { renderOnboarding } from './ui/onboarding.js';
 import { esc } from './ui/html.js';
 import { todayKey } from './dates.js';
+import { maybeWelcome } from './ui/welcome.js';
 
 const ROUTES = { hoy: renderToday, progreso: renderProgress, plan: renderPlan, compra: renderShopping, ajustes: renderSettings };
 const root = document.getElementById('app');
@@ -63,9 +64,12 @@ async function start() {
   addEventListener('hashchange', () => app.render());
   // Al volver a la app solo se redibuja si ha cambiado el día; así no se pierde lo que estabas escribiendo.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && todayKey() !== renderedDay && !document.querySelector('.sheet-wrap')) app.render();
+    if (document.hidden || todayKey() === renderedDay) return;
+    if (!document.querySelector('.sheet-wrap')) app.render();
+    maybeWelcome(app);
   });
   app.render();
+  maybeWelcome(app);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     // Al llegar una versión nueva, recarga cuando no haya nada a medias.
     const hadController = !!navigator.serviceWorker.controller;

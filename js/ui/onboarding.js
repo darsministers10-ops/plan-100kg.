@@ -1,7 +1,7 @@
 // Primer arranque: datos de partida. Se quedan solo en este navegador.
 import { saveSettings, saveFlags, load } from '../state.js';
 import { DEFAULTS } from '../plan-data.js';
-import { parseNum } from '../dates.js';
+import { parseNum, todayKey } from '../dates.js';
 import { importFile } from '../backup.js';
 import { toast } from './sheet.js';
 import { icon } from './html.js';
@@ -25,7 +25,8 @@ export function renderOnboarding(root, app) {
       <p>Apunta tus datos de partida. Se guardan solo en este móvil.</p>
     </section>
     <form class="card" id="ob" novalidate>
-      <label class="field"><span>Peso de partida (kg)</span>
+      <label class="field"><span>¿Cómo te llamas?</span><input class="input" name="nombre" maxlength="30" autocomplete="given-name"></label>
+      <label class="field" style="margin-top:14px"><span>Peso de partida (kg)</span>
         <input class="input big-input num" name="peso" inputmode="decimal" autocomplete="off" required></label>
       <div class="grid-2" style="margin-top:14px">
         ${FIELDS.map(([k, l]) => `<label class="field"><span>${l}</span><input class="input num" name="${k}" inputmode="decimal" autocomplete="off"></label>`).join('')}
@@ -59,8 +60,9 @@ export function renderOnboarding(root, app) {
       if (!(v >= min && v <= max)) { toast(`Revisa: ${l}.`); return; }
       start[k] = v;
     }
-    await saveSettings({ startWeight: Math.round(peso * 10) / 10, goal: meta, startDate: inicio, start });
-    if (f.get('medico')) await saveFlags({ medicalDone: true });
+    const name = String(f.get('nombre') ?? '').trim().slice(0, 30);
+    await saveSettings({ startWeight: Math.round(peso * 10) / 10, goal: meta, startDate: inicio, start, ...(name ? { name } : {}) });
+    await saveFlags({ lastGreet: todayKey(), ...(f.get('medico') ? { medicalDone: true } : {}) });
     app.go('hoy');
   };
   root.onchange = async (e) => {

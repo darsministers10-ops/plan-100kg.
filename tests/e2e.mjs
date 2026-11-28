@@ -186,6 +186,9 @@ await check('Compra: total, marcar, editar precio y nueva compra', async () => {
   assert((await p2.locator('.shop-item.checked').count()) === 0, 'nada marcado tras nueva compra');
   await p2.reload();
   await p2.locator('[data-total]').waitFor();
+  // Primera apertura del día tras importar: sale el saludo; se cierra con "Ahora no".
+  await p2.locator('.welcome [data-go]').click();
+  await p2.locator('.welcome').waitFor({ state: 'detached' });
   assert((await p2.locator('[data-total]').textContent()).trim() === '59,67 €', 'precio editado tras recargar');
 });
 
@@ -280,6 +283,42 @@ await check('running guiado: calentamiento, intervalos, pausa, saltar y guardar'
   await p6.waitForTimeout(300);
   assert(/1 min · 0,3 km/.test(await p6.locator('[data-habit="entreno"]').textContent()), 'running guardado');
   assert((await p6.locator('.run-timer').count()) === 0, 'temporizador cerrado');
+});
+
+// Séptimo escenario: saludo al entrar, una vez al día, con nombre y frase del día.
+const ctx7 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+ctx7.setDefaultTimeout(8000);
+const p7 = await ctx7.newPage();
+p7.on('pageerror', (e) => errors.push(e.message));
+await p7.clock.install({ time: new Date('2027-01-19T08:00:00+01:00') });
+await check('al entrar saluda una vez al día, pide el nombre y enseña la frase del día', async () => {
+  await p7.goto(BASE);
+  await p7.locator('[data-import]').setInputFiles(fixturePath);
+  await p7.locator('.habit').first().waitFor();
+  assert((await p7.locator('.welcome').count()) === 0, 'sin saludo justo al importar');
+  await p7.reload();
+  await p7.locator('.welcome').waitFor();
+  assert(/Buenos días/.test(await p7.locator('.welcome h1').textContent()), 'buenos días');
+  assert((await p7.locator('.welcome blockquote').textContent()).length > 12, 'frase en el saludo');
+  await p7.screenshot({ path: path.join(SHOTS, '09-saludo.png') });
+  await p7.locator('.welcome input[name="nombre"]').fill('Alex');
+  await p7.locator('.welcome [type="submit"]').click();
+  await p7.waitForTimeout(400);
+  assert((await p7.locator('.welcome').count()) === 0, 'saludo cerrado');
+  assert((await p7.locator('.today-head .eyebrow').textContent()) === 'Buenos días, Alex', 'saludo en Hoy');
+  assert((await p7.locator('[data-phrase]').textContent()).length > 12, 'frase en Hoy');
+  await p7.reload();
+  await p7.locator('.habit').first().waitFor();
+  await p7.waitForTimeout(300);
+  assert((await p7.locator('.welcome').count()) === 0, 'el mismo día no vuelve a saludar');
+  await p7.clock.setFixedTime(new Date('2027-01-20T21:30:00+01:00'));
+  await p7.reload();
+  await p7.locator('.welcome').waitFor();
+  assert(/Buenas noches, Alex/.test(await p7.locator('.welcome h1').textContent()), 'buenas noches con nombre');
+  assert((await p7.locator('.welcome input').count()) === 0, 'con nombre ya no lo pide');
+  await p7.locator('.welcome').click();
+  await p7.waitForTimeout(400);
+  assert((await p7.locator('.welcome').count()) === 0, 'se cierra al tocar');
 });
 
 // Tercer escenario: la app funciona sin conexión gracias al service worker.

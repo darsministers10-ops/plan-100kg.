@@ -13,6 +13,8 @@ import { shrinkPhoto } from './photo-util.js';
 import { medalSVG } from './medal.js';
 import { startRunTimer } from './run-timer.js';
 import { summaryBanner, openSummary } from './summary.js';
+import { helloText } from './welcome.js';
+import { phraseFor } from '../phrases.js';
 
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
@@ -48,7 +50,7 @@ export function renderToday(root, app) {
   const wd = weekday(key);
   const plan = DAY_PLAN[wd];
 
-  const eyebrow = isToday ? 'Hoy' : key === addDays(today, -1) ? 'Ayer' : 'Día pasado';
+  const eyebrow = isToday ? helloText() : key === addDays(today, -1) ? 'Ayer' : 'Día pasado';
   const weekLabel = before
     ? `El plan empieza el ${fmtDay(start)}`
     : week > s.weeks ? 'Plan terminado: modo mantenimiento' : `Semana ${week} de ${s.weeks}`;
@@ -144,9 +146,10 @@ export function renderToday(root, app) {
 
   root.innerHTML = `
     <header class="today-head">
-      <div><div class="eyebrow">${eyebrow}</div><h1>${esc(fmtDay(key))}</h1><p class="muted small">${esc(weekLabel)}</p></div>
+      <div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(fmtDay(key))}</h1><p class="muted small">${esc(weekLabel)}</p></div>
       <div class="streak ${st.streak ? '' : 'off'}" role="img" aria-label="Racha: ${st.streak} días">${icon('flame')}<span class="num">${st.streak}</span></div>
     </header>
+    ${isToday ? `<p class="phrase" data-phrase>${esc(phraseFor(today))}</p>` : ''}
     <div class="day-nav">
       <button class="icon-btn" type="button" data-act="prev" aria-label="Día anterior" ${diffDays(minKey(today), key) <= 0 ? 'disabled' : ''}>${icon('left')}</button>
       <span class="label">${isToday ? `${plan.busy}` : `<button class="btn small ghost" type="button" data-act="today">Volver a hoy</button>`}</span>

@@ -46,7 +46,8 @@ export function renderSettings(root, app) {
 
     <form class="card" id="start-form" novalidate>
       <h2>Datos de partida</h2>
-      <div class="grid-2">
+      <label class="field"><span>Nombre</span><input class="input" name="nombre" maxlength="30" value="${esc(s.name ?? '')}" autocomplete="given-name"></label>
+      <div class="grid-2" style="margin-top:12px">
         <label class="field"><span>Peso de partida (kg)</span><input class="input num" name="peso" inputmode="decimal" value="${fmtNum(s.startWeight, 1)}"></label>
         <label class="field"><span>Objetivo (kg)</span><input class="input num" name="meta" inputmode="decimal" value="${fmtNum(s.goal, 0)}"></label>
         ${FIELDS.map(([k, l]) => `<label class="field"><span>${l}</span><input class="input num" name="${k}" inputmode="decimal" value="${st[k] != null ? fmtNum(st[k], st[k] % 1 ? 1 : 0) : ''}"></label>`).join('')}
@@ -91,7 +92,8 @@ export function renderSettings(root, app) {
       start[k] = v;
     }
     const inicio = String(f.get('inicio') || s.startDate);
-    await saveSettings({ startWeight: peso, goal: meta, start, startDate: inicio });
+    const name = String(f.get('nombre') ?? '').trim().slice(0, 30);
+    await saveSettings({ startWeight: peso, goal: meta, start, startDate: inicio, name });
     toast('Datos guardados.');
     app.render();
   };
