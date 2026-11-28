@@ -333,6 +333,25 @@ table.data .r { text-align: right; font-variant-numeric: tabular-nums; white-spa
 .fatal { padding: 40px 0; text-align: center; }
 .fatal p { color: var(--mute); margin-top: 10px; }
 
+/* Running guiado */
+.run-timer {
+  position: fixed; inset: 0; z-index: 45; display: grid; grid-template-rows: auto auto 1fr auto auto;
+  padding: calc(16px + var(--safe-t)) 18px calc(18px + var(--safe-b)); background: #0f1a24; color: var(--ice);
+  transition: background .3s ease, color .3s ease;
+}
+.run-timer[data-kind="run"] { background: #16240c; color: var(--lime); }
+.rt-top { display: flex; justify-content: space-between; color: var(--mute); font-size: 14px; font-weight: 600; }
+.rt-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .1); margin-top: 10px; overflow: hidden; }
+.rt-bar i { display: block; height: 100%; background: currentColor; }
+.rt-main { display: grid; place-items: center; align-content: center; text-align: center; gap: 6px; }
+.rt-word { font-size: clamp(56px, 18vw, 96px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.rt-left { font-size: clamp(88px, 30vw, 150px); font-weight: 800; line-height: 1; color: var(--ink); }
+.rt-phase { font-size: 20px; font-weight: 700; color: var(--ink); }
+.rt-next { color: var(--mute); font-size: 16px; }
+.rt-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rt-actions .btn { min-height: 64px; }
+.rt-paused { text-align: center; color: var(--amarillo); font-weight: 700; margin-top: 10px; }
+
 canvas.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
 
 @media (prefers-reduced-motion: reduce) {

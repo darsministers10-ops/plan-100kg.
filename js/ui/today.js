@@ -11,6 +11,7 @@ import { openSheet, toast } from './sheet.js';
 import { confetti } from './confetti.js';
 import { shrinkPhoto } from './photo-util.js';
 import { medalSVG } from './medal.js';
+import { startRunTimer } from './run-timer.js';
 
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
@@ -412,16 +413,20 @@ function workoutSheet(key, app) {
   });
 }
 
-function runSheet(key, app) {
+function runSheet(key, app, guided = null) {
   const week = Math.max(planWeek(key, state.settings.startDate), 1);
   const cur = state.runs[key];
   const isDone = !!getDay(key).habits.entreno;
+  const minVal = guided ? (guided.runSec ? Math.max(1, Math.round(guided.runSec / 60)) : '') : cur?.min ?? '';
   openSheet({
     title: 'Running',
-    content: `<div class="note"><b>Semana ${week}:</b> ${esc(runFor(week))}</div>
-      <ul class="bullets muted small">${RUN_NOTES.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+    content: `${guided ? `<div class="banner lime"><p><b>${guided.completed ? '¡Sesión completa!' : 'Sesión guardada a medias.'}</b> Apunta los kilómetros si los sabes.</p></div>` : `
+      <div class="note"><b>Semana ${week}:</b> ${esc(runFor(week))}</div>
+      <button class="btn primary block" type="button" data-guided>${icon('right')} Empezar sesión guiada</button>
+      <p class="muted small">Te avisa con pitido y voz en cada cambio y deja la pantalla encendida. Mejor con auriculares.</p>
+      <ul class="bullets muted small">${RUN_NOTES.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`}
       <div class="grid-2">
-        <label class="field"><span>Minutos corriendo</span><input class="input num" inputmode="numeric" id="r-min" value="${cur?.min ?? ''}"></label>
+        <label class="field"><span>Minutos corriendo</span><input class="input num" inputmode="numeric" id="r-min" value="${minVal}"></label>
         <label class="field"><span>Kilómetros</span><input class="input num" inputmode="decimal" id="r-km" value="${cur?.km != null ? fmtNum(cur.km, 1) : ''}"></label>
       </div>
       <div class="btn-row">
@@ -434,7 +439,10 @@ function runSheet(key, app) {
         const b = e.target.closest('button');
         if (!b) return;
         popId = 'entreno';
-        if ('quick' in b.dataset) {
+        if ('guided' in b.dataset) {
+          close();
+          startRunTimer({ week, onFinish: (res) => runSheet(key, app, res) });
+        } else if ('quick' in b.dataset) {
           close();
           await withCelebration(key, app, () => saveDay(key, { habits: { entreno: true } }));
         } else if ('undo' in b.dataset) {

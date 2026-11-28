@@ -227,6 +227,43 @@ await check('sin almacenamiento muestra un aviso', async () => {
   assert(/No se pueden guardar datos/.test(await p5.locator('.fatal h1').textContent()), 'aviso');
 });
 
+// Sexto escenario: sesión guiada de running un jueves de la semana 1.
+const ctx6 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+ctx6.setDefaultTimeout(8000);
+const p6 = await ctx6.newPage();
+p6.on('pageerror', (e) => errors.push(e.message));
+await p6.clock.install({ time: new Date('2026-12-03T07:00:00+01:00') });
+await check('running guiado: calentamiento, intervalos, pausa, saltar y guardar', async () => {
+  await p6.goto(BASE);
+  await p6.locator('input[name="peso"]').fill('125');
+  await p6.locator('#ob button[type="submit"]').click();
+  await p6.locator('[data-habit="entreno"]').click();
+  await p6.locator('.sheet [data-guided]').click();
+  const phase = () => p6.locator('.run-timer [data-phase]').textContent();
+  const clock = () => p6.locator('.run-timer [data-left]').textContent();
+  assert((await phase()) === 'Calentamiento: anda', `fase inicial: ${await phase()}`);
+  assert((await clock()) === '5:00', `tiempo inicial: ${await clock()}`);
+  await p6.clock.runFor(300500);
+  assert((await phase()) === 'Trota · 1 de 8', `tras calentar: ${await phase()}`);
+  await p6.clock.runFor(30000);
+  assert((await clock()) === '0:30', `a mitad del trote: ${await clock()}`);
+  await p6.locator('.run-timer [data-pause]').click();
+  await p6.clock.runFor(20000);
+  assert((await clock()) === '0:30', 'en pausa no corre');
+  await p6.locator('.run-timer [data-pause]').click();
+  await p6.locator('.run-timer [data-skip]').click();
+  assert((await phase()) === 'Anda · 1 de 8', `tras saltar: ${await phase()}`);
+  await p6.screenshot({ path: path.join(SHOTS, '07-running.png') });
+  await p6.locator('.run-timer [data-end]').click();
+  await p6.locator('.sheet [data-ok]').click();
+  assert((await p6.locator('#r-min').inputValue()) === '1', `minutos: ${await p6.locator('#r-min').inputValue()}`);
+  await p6.locator('#r-km').fill('0,3');
+  await p6.locator('.sheet [data-save]').click();
+  await p6.waitForTimeout(300);
+  assert(/1 min · 0,3 km/.test(await p6.locator('[data-habit="entreno"]').textContent()), 'running guardado');
+  assert((await p6.locator('.run-timer').count()) === 0, 'temporizador cerrado');
+});
+
 // Tercer escenario: la app funciona sin conexión gracias al service worker.
 const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES' });
 ctx3.setDefaultTimeout(8000);
