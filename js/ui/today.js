@@ -92,7 +92,7 @@ export function renderToday(root, app) {
   const usedFree = freeMealUsed(key, state.days, start);
   const stripWeek = Math.max(week, 1);
   const strip = weekDays(stripWeek, start).map((k, i) => {
-    const future = diffDays(k, today) > 0;
+    const future = diffDays(today, k) > 0;
     const cls = future ? 'future' : st.states[k] ?? 'future';
     const off = future || diffDays(minKey(today), k) < 0;
     return `<button type="button" class="${cls} ${k === key ? 'sel' : ''}" data-goto="${k}" ${off ? 'disabled' : ''} aria-label="${fmtDay(k)}">
@@ -253,7 +253,7 @@ function sleepSheet(key, app) {
   });
 }
 
-function weightSheet(key, app) {
+export function weightSheet(key, app) {
   const has = state.weights[key];
   const cur = has?.kg ?? lastWeight()?.kg ?? state.settings.startWeight ?? '';
   openSheet({
@@ -294,7 +294,7 @@ function weightSheet(key, app) {
   });
 }
 
-function measureSheet(key, app) {
+export function measureSheet(key, app) {
   const cur = state.measures[key] ?? {};
   const fields = [['cintura', 'Cintura'], ['cadera', 'Cadera'], ['pecho', 'Pecho'], ['barriga', 'Barriga'], ['muslo', 'Muslo']];
   openSheet({

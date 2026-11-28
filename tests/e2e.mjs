@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { buildFixture } from './fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -78,6 +79,44 @@ await check('los datos siguen al recargar', async () => {
   await page.locator('.habit').first().waitFor();
   assert((await page.locator('.ring-center strong').textContent()) === '6/6', 'anillo tras recargar');
   assert(/124,6 kg/.test(await page.locator('[data-habit="peso"]').textContent()), 'peso tras recargar');
+});
+
+// Segundo escenario: 7 semanas de datos importados desde una copia.
+const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+const p2 = await ctx2.newPage();
+p2.on('pageerror', (e) => errors.push(e.message));
+p2.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await p2.clock.install({ time: new Date('2027-01-18T20:00:00+01:00') });
+const fixturePath = path.join(SHOTS, 'fixture.json');
+writeFileSync(fixturePath, JSON.stringify(buildFixture()));
+await p2.goto(BASE);
+
+await check('importar una copia desde la bienvenida', async () => {
+  await p2.locator('[data-import]').setInputFiles(fixturePath);
+  await p2.locator('.habit').first().waitFor();
+  assert((await p2.locator('h1').textContent()) === 'lunes 18 ene', 'abre en Hoy');
+});
+
+await check('la tira de la semana no marca como futuros los días pasados', async () => {
+  await p2.locator('[data-act="prev"]').click();
+  assert((await p2.locator('h1').textContent()) === 'domingo 17 ene', 'día anterior');
+  assert((await p2.locator('.week-strip .future').count()) === 0, 'ningún día futuro en una semana pasada');
+  assert((await p2.locator('.week-strip button:disabled').count()) === 0, 'todos los días pasados se pueden abrir');
+  await p2.locator('[data-act="today"]').click();
+});
+
+await check('Progreso: semáforo, gráfica, calendario y medallas', async () => {
+  await p2.goto(BASE + '#progreso');
+  await p2.locator('#fig-weight svg path').first().waitFor();
+  const sem = await p2.locator('.sem-card h2').textContent();
+  assert(/Semáforo: (Verde|Gris|Amarillo)/.test(sem), `semáforo: ${sem}`);
+  assert((await p2.locator('#fig-weight svg path').count()) >= 2, 'líneas de peso y objetivo');
+  assert((await p2.locator('.cal i').count()) === 26 * 7, 'calendario de 26 semanas');
+  assert((await p2.locator('.cal i.comodin').count()) >= 1, 'comodín en el calendario');
+  assert((await p2.locator('.medal:not(.off)').count()) >= 1, 'alguna medalla');
+  assert((await p2.locator('.compare img').count()) === 2, 'comparación de fotos');
+  assert((await p2.locator('#fig-lifts svg path').count()) === 2, 'fuerza: banca y prensa');
+  await p2.screenshot({ path: path.join(SHOTS, '03-progreso.png'), fullPage: true });
 });
 
 await check('sin errores en la consola', async () => {
