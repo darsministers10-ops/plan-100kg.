@@ -333,6 +333,13 @@ table.data .r { text-align: right; font-variant-numeric: tabular-nums; white-spa
 .fatal { padding: 40px 0; text-align: center; }
 .fatal p { color: var(--mute); margin-top: 10px; }
 
+/* Resumen semanal */
+.sum-big { font-size: 22px; font-weight: 600; }
+.sum-big b { font-size: 44px; color: var(--lime); margin-right: 4px; }
+.sum-verdict { color: var(--mute); margin: 4px 0 10px; }
+.sum-proj { color: var(--flame); font-weight: 600; margin-top: 12px; }
+button.banner { border: 0; font: inherit; color: inherit; cursor: pointer; }
+
 /* Running guiado */
 .run-timer {
   position: fixed; inset: 0; z-index: 45; display: grid; grid-template-rows: auto auto 1fr auto auto;

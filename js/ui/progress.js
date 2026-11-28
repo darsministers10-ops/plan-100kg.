@@ -10,6 +10,7 @@ import { mountChart, niceTicks } from './charts.js';
 import { medalSVG } from './medal.js';
 import { shrinkPhoto, photoURL } from './photo-util.js';
 import { weightSheet, measureSheet } from './today.js';
+import { openSummary, summaryWeek, projectionText } from './summary.js';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 const SEM = {
@@ -152,12 +153,15 @@ export function renderProgress(root, app) {
         <div class="stat"><b>${last ? fmtNum(Math.max(0, last.kg - s.goal), 1) : '—'}</b><span>Faltan (kg)</span></div>
       </div>
       ${vsTarget != null ? `<p class="small muted" style="margin-top:10px">Media de la semana ${lastAvgWeek}: <b style="color:var(--ink)">${fmtNum(avgs[lastAvgWeek], 1)} kg</b>, ${Math.abs(vsTarget) < 0.05 ? 'justo en la línea objetivo' : `${fmtNum(Math.abs(vsTarget), 1)} kg ${vsTarget > 0 ? 'por encima de' : 'por debajo de'} la línea objetivo`}.</p>` : ''}
+      <p class="small" data-projection style="margin-top:8px;color:var(--flame);font-weight:600">${esc(projectionText(today))}</p>
       <div class="fig" id="fig-weight"></div>
       <div class="chart-legend"><span style="--c:var(--lime)">Media semanal</span><span style="--c:#6b7a73">Cada pesada</span><span class="dash" style="--c:var(--flame)">Objetivo</span></div>
       ${weights.length ? `<details style="margin-top:10px"><summary class="muted small">Todas las pesadas (${weights.length})</summary>
         <table class="data" style="margin-top:6px"><tbody>${[...weights].reverse().map((w) => `<tr><td>${fmtDay(w.date)}</td><td class="r">${fmtNum(w.kg, 1)} kg</td>
           <td class="r"><button class="icon-btn" type="button" data-delw="${esc(w.date)}" aria-label="Borrar el peso del ${fmtDay(w.date)}">${icon('trash')}</button></td></tr>`).join('')}</tbody></table></details>` : ''}
     </section>
+
+    ${summaryWeek(today) >= 1 ? `<button class="btn block" type="button" data-summary style="margin-top:12px">Resumen de la semana ${summaryWeek(today)}</button>` : ''}
 
     <section class="card">
       <div class="card-head"><h2>Calendario</h2><span class="chip">${okDays} de ${pastDays} días</span></div>
@@ -221,6 +225,7 @@ export function renderProgress(root, app) {
     const t = e.target.closest('button');
     if (!t) return;
     if ('apply' in t.dataset) return applyAction(sem, app);
+    if ('summary' in t.dataset) return openSummary(summaryWeek(today));
     if ('weight' in t.dataset) return weightSheet(today, app);
     if ('measure' in t.dataset) return measureSheet(today, app);
     if (t.dataset.delw) {

@@ -12,6 +12,7 @@ import { confetti } from './confetti.js';
 import { shrinkPhoto } from './photo-util.js';
 import { medalSVG } from './medal.js';
 import { startRunTimer } from './run-timer.js';
+import { summaryBanner, openSummary } from './summary.js';
 
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
@@ -106,6 +107,10 @@ export function renderToday(root, app) {
     banners.push(`<div class="banner lime"><p><b>El plan empieza el ${fmtDay(start)}${n === 1 ? ', mañana' : `, en ${n} días`}.</b>
       Puedes probar a marcar: estos días no cuentan para la racha.</p></div>`);
   }
+  if (isToday) {
+    const sb = summaryBanner(today);
+    if (sb) banners.push(sb);
+  }
   if (!state.flags.medicalDone) {
     banners.push(`<div class="banner warn inline"><p class="grow">${esc(SAFETY.medical)}</p>
       <button class="btn small" type="button" data-act="medical">Hecho</button></div>`);
@@ -192,6 +197,7 @@ export function renderToday(root, app) {
       case 'medical': await saveFlags({ medicalDone: true }); toast('Chequeo apuntado.'); return app.render();
       case 'measure': return measureSheet(key, app);
       case 'dizzy': return dizzySheet(key);
+      case 'summary': return openSummary(Number(t.dataset.week));
       default: return undefined;
     }
   };

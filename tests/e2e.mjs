@@ -124,6 +124,18 @@ await check('la tira de la semana no marca como futuros los días pasados', asyn
   await p2.locator('[data-act="today"]').click();
 });
 
+await check('el lunes Hoy ofrece el resumen de la semana anterior, con imagen para compartir', async () => {
+  await p2.locator('[data-act="summary"]').click();
+  const txt = await p2.locator('.sheet').textContent();
+  assert(/Semana 7/.test(txt), 'semana 7');
+  assert(/de 7 días cumplidos/.test(txt), 'días cumplidos');
+  assert(/km/.test(txt), 'km corridos');
+  await p2.screenshot({ path: path.join(SHOTS, '08-resumen.png') });
+  const [dl] = await Promise.all([p2.waitForEvent('download'), p2.locator('.sheet [data-share-img]').click()]);
+  assert(dl.suggestedFilename() === 'plan-100kg-semana-7.png', dl.suggestedFilename());
+  await p2.locator('.sheet [data-close]').first().click();
+});
+
 await check('Progreso: semáforo, gráfica, calendario y medallas', async () => {
   await p2.goto(BASE + '#progreso');
   await p2.locator('#fig-weight svg path').first().waitFor();
@@ -135,6 +147,7 @@ await check('Progreso: semáforo, gráfica, calendario y medallas', async () => 
   assert((await p2.locator('.medal:not(.off)').count()) >= 1, 'alguna medalla');
   assert((await p2.locator('.compare img').count()) === 2, 'comparación de fotos');
   assert((await p2.locator('#fig-lifts svg path').count()) === 2, 'fuerza: banca y prensa');
+  assert(/A este ritmo llegas a 100 kg el /.test(await p2.locator('[data-projection]').textContent()), 'proyección');
   await p2.screenshot({ path: path.join(SHOTS, '03-progreso.png'), fullPage: true });
 });
 
