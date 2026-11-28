@@ -1,7 +1,7 @@
 // Prueba en un navegador real con pantalla de móvil. Uso: node tests/e2e.mjs
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildFixture } from './fixture.mjs';
@@ -20,12 +20,17 @@ await new Promise((r) => setTimeout(r, 700));
 let failures = 0;
 const results = [];
 async function check(name, fn) {
-  try { await fn(); results.push(`PASS ${name}`); } catch (e) { failures++; results.push(`FAIL ${name}: ${e.message.split('\n')[0]}`); }
+  try { await fn(); results.push(`PASS ${name}`); } catch (e) {
+    failures++;
+    const where = (e.stack ?? '').split('\n').find((l) => l.includes('e2e.mjs')) ?? '';
+    results.push(`FAIL ${name}: ${e.message.split('\n')[0]} ${where.trim()}`);
+  }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+context.setDefaultTimeout(8000);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -83,6 +88,7 @@ await check('los datos siguen al recargar', async () => {
 
 // Segundo escenario: 7 semanas de datos importados desde una copia.
 const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+ctx2.setDefaultTimeout(8000);
 const p2 = await ctx2.newPage();
 p2.on('pageerror', (e) => errors.push(e.message));
 p2.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -117,6 +123,60 @@ await check('Progreso: semáforo, gráfica, calendario y medallas', async () => 
   assert((await p2.locator('.compare img').count()) === 2, 'comparación de fotos');
   assert((await p2.locator('#fig-lifts svg path').count()) === 2, 'fuerza: banca y prensa');
   await p2.screenshot({ path: path.join(SHOTS, '03-progreso.png'), fullPage: true });
+});
+
+await check('Plan: el martes lleva el extra de trabajo y suma 2998 kcal', async () => {
+  await p2.goto(BASE + '#plan');
+  await p2.locator('.day-chips button').nth(1).click();
+  const txt = await p2.locator('#app').textContent();
+  assert(/Extra día de trabajo/.test(txt), 'extra de trabajo');
+  assert((await p2.locator('[data-total-kcal]').textContent()).trim() === '2998', 'kcal del martes');
+  assert((await p2.locator('.run-row.now td').first().textContent()).trim() === '5–8', 'semana 8 resaltada en running');
+  await p2.locator('.day-chips button').nth(0).click();
+  assert(/Prensa/.test(await p2.locator('#app').textContent()), 'rutina de pierna el lunes');
+  await p2.screenshot({ path: path.join(SHOTS, '04-plan.png'), fullPage: true });
+});
+
+await check('Compra: total, marcar, editar precio y nueva compra', async () => {
+  await p2.goto(BASE + '#compra');
+  assert((await p2.locator('[data-total]').textContent()).trim() === '58,83 €', 'total inicial');
+  await p2.locator('.shop-check').first().click();
+  await p2.locator('.shop-item.checked').first().waitFor();
+  assert((await p2.locator('[data-cart]').textContent()).includes('17,36'), 'en el carro');
+  await p2.locator('.shop-edit').first().click();
+  await p2.locator('.sheet [name="price"]').fill('6,50');
+  await p2.locator('.sheet [data-save]').click();
+  await p2.waitForTimeout(300);
+  assert((await p2.locator('[data-total]').textContent()).trim() === '59,67 €', 'total con precio nuevo');
+  await p2.screenshot({ path: path.join(SHOTS, '05-compra.png'), fullPage: true });
+  await p2.locator('[data-act="reset"]').click();
+  await p2.locator('.sheet [data-ok]').click();
+  await p2.waitForTimeout(300);
+  assert((await p2.locator('.shop-item.checked').count()) === 0, 'nada marcado tras nueva compra');
+  await p2.reload();
+  await p2.locator('[data-total]').waitFor();
+  assert((await p2.locator('[data-total]').textContent()).trim() === '59,67 €', 'precio editado tras recargar');
+});
+
+await check('Ajustes: exportar, borrar todo e importar recupera todo con fotos', async () => {
+  await p2.goto(BASE + '#ajustes');
+  await p2.screenshot({ path: path.join(SHOTS, '06-ajustes.png'), fullPage: true });
+  const [dl] = await Promise.all([p2.waitForEvent('download', { timeout: 8000 }), p2.locator('[data-act="export"]').click({ timeout: 8000 })]);
+  const file = path.join(SHOTS, 'export.json');
+  await dl.saveAs(file);
+  const exp = JSON.parse(readFileSync(file, 'utf8'));
+  assert(exp.app === 'plan-100kg' && exp.stores.photos.length === 2, 'copia con 2 fotos');
+  await p2.locator('[data-act="wipe"]').click();
+  await p2.locator('.sheet [data-ok]').click();
+  await p2.locator('#ob input[name="peso"]').waitFor();
+  await p2.locator('[data-import]').setInputFiles(file);
+  await p2.locator('.habit').first().waitFor();
+  await p2.goto(BASE + '#progreso');
+  await p2.locator('.compare img').first().waitFor();
+  assert((await p2.locator('.compare img').count()) === 2, 'fotos recuperadas');
+  const ok = await p2.locator('.compare img').first().evaluate((img) => img.complete && img.naturalWidth > 0);
+  assert(ok, 'la foto recuperada se ve');
+  assert(exp.stores.kv.find((r) => r.k === 'shopping').v.items[0].price === 6.5, 'la compra va en la copia');
 });
 
 await check('sin errores en la consola', async () => {

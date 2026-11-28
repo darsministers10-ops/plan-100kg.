@@ -16,6 +16,11 @@ let current = null;
 const routeName = () => (ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'hoy');
 
 const app = {
+  /** Va a una pantalla. Si cambia el hash, el evento hashchange la dibuja; si no, se dibuja ya. */
+  go(name) {
+    if (location.hash !== `#${name}`) location.hash = `#${name}`;
+    else app.render();
+  },
   render() {
     root.onclick = root.onchange = root.oninput = root.onsubmit = null;
     if (!state.settings.startWeight) {
@@ -60,5 +65,6 @@ async function start() {
   }
 }
 
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__installPrompt = e; });
 window.addEventListener('error', (e) => console.error(e.error ?? e.message));
 start();

@@ -61,8 +61,7 @@ export function renderOnboarding(root, app) {
     }
     await saveSettings({ startWeight: Math.round(peso * 10) / 10, goal: meta, startDate: inicio, start });
     if (f.get('medico')) await saveFlags({ medicalDone: true });
-    location.hash = '#hoy';
-    app.render();
+    app.go('hoy');
   };
   root.onchange = async (e) => {
     if (!e.target.matches('[data-import]')) return;

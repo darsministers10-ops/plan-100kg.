@@ -117,6 +117,10 @@ export function renderToday(root, app) {
         <p class="grow"><b>Semáforo:</b> ${esc(sem.message)}</p>${icon('right')}</a>`);
     }
   }
+  const lastExport = state.flags.lastExport;
+  if (isToday && diffDays(start, today) >= 13 && (!lastExport || diffDays(lastExport, today) >= 14)) {
+    banners.push(`<a class="banner inline" href="#ajustes"><p class="grow">Haz una copia de seguridad: los datos solo están en este móvil.</p>${icon('right')}</a>`);
+  }
   const rem = remindersFor(key, start, { measures: Object.values(state.measures), photos: state.photos });
   const ids = rem.map((r) => r.id);
   const todo = [];
