@@ -1,7 +1,7 @@
 // Estado en memoria, cargado de IndexedDB al abrir. Cada cambio se guarda al momento.
 import * as db from './db.js';
 import { DEFAULTS, SHOPPING } from './plan-data.js';
-import { diffDays } from './dates.js';
+import { diffDays, todayKey } from './dates.js';
 import { dayResult, streakInfo, medals } from './rules.js';
 import { forgetPhotoURL } from './ui/photo-util.js';
 
@@ -128,5 +128,5 @@ export function streakFor(todayKey) {
 }
 
 export function currentMedals() {
-  return medals(weightList(), runList());
+  return medals(weightList(), runList(), streakFor(todayKey()).reached);
 }

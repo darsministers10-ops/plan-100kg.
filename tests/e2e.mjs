@@ -145,9 +145,14 @@ await check('Progreso: semáforo, gráfica, calendario y medallas', async () => 
   assert((await p2.locator('.cal i').count()) === 26 * 7, 'calendario de 26 semanas');
   assert((await p2.locator('.cal i.comodin').count()) >= 1, 'comodín en el calendario');
   assert((await p2.locator('.medal:not(.off)').count()) >= 1, 'alguna medalla');
-  assert((await p2.locator('.compare img').count()) === 2, 'comparación de fotos');
+  assert((await p2.locator('.compare-slider img').count()) === 2, 'comparación de fotos');
   assert((await p2.locator('#fig-lifts svg path').count()) === 2, 'fuerza: banca y prensa');
   assert(/A este ritmo llegas a 100 kg el /.test(await p2.locator('[data-projection]').textContent()), 'proyección');
+  assert(/Racha 24 · récord 24/.test(await p2.locator('[data-streak]').textContent()), 'racha y récord');
+  assert(/Racha de 7 días/.test(await p2.locator('.medal:not(.off)').allTextContents().then((t) => t.join(' '))), 'medalla de racha de 7');
+  assert((await p2.locator('input[type=file][capture]').count()) === 0, 'las fotos dejan elegir de la galería');
+  await p2.locator('.compare-slider input[type=range]').fill('30');
+  assert(/30%/.test(await p2.locator('.compare-slider [data-after]').getAttribute('style')), 'deslizador antes/después');
   await p2.screenshot({ path: path.join(SHOTS, '03-progreso.png'), fullPage: true });
 });
 
@@ -198,9 +203,9 @@ await check('Ajustes: exportar, borrar todo e importar recupera todo con fotos',
   await p2.locator('[data-import]').setInputFiles(file);
   await p2.locator('.habit').first().waitFor();
   await p2.goto(BASE + '#progreso');
-  await p2.locator('.compare img').first().waitFor();
-  assert((await p2.locator('.compare img').count()) === 2, 'fotos recuperadas');
-  const ok = await p2.locator('.compare img').first().evaluate((img) => img.complete && img.naturalWidth > 0);
+  await p2.locator('.compare-slider img').first().waitFor();
+  assert((await p2.locator('.compare-slider img').count()) === 2, 'fotos recuperadas');
+  const ok = await p2.locator('.compare-slider img').first().evaluate((img) => img.complete && img.naturalWidth > 0);
   assert(ok, 'la foto recuperada se ve');
   assert(exp.stores.kv.find((r) => r.k === 'shopping').v.items[0].price === 6.5, 'la compra va en la copia');
 });

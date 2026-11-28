@@ -28,6 +28,7 @@ const ACTION = {
   'mas-kcal': 'Aplicar: +200 kcal al día',
 };
 const MEASURES = [['cintura', 'Cintura'], ['cadera', 'Cadera'], ['pecho', 'Pecho'], ['barriga', 'Barriga'], ['muslo', 'Muslo']];
+let compareIds = {};
 const signed = (n, d = 1) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmtNum(Math.abs(n), d)}`;
 const epley = (kg, reps) => kg * (1 + reps / 30);
 
@@ -93,10 +94,20 @@ export function renderProgress(root, app) {
 
   // Fotos
   const photos = [...state.photos].sort((a, b) => diffDays(b.date, a.date));
+  const opt = (sel) => photos.map((p) => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${fmtShort(p.date)}</option>`).join('');
+  const before = photos.find((p) => p.id === compareIds.before) ?? photos[0];
+  const after = photos.find((p) => p.id === compareIds.after) ?? photos.at(-1);
   const compare = photos.length >= 2
-    ? `<div class="compare">
-        <figure><img src="${photoURL(photos[0])}" alt="Primera foto"><figcaption>${fmtShort(photos[0].date)}</figcaption></figure>
-        <figure><img src="${photoURL(photos.at(-1))}" alt="Última foto"><figcaption>${fmtShort(photos.at(-1).date)}</figcaption></figure>
+    ? `<div class="grid-2">
+        <label class="field"><span>Antes</span><select class="input" data-cmp="before">${opt(before.id)}</select></label>
+        <label class="field"><span>Después</span><select class="input" data-cmp="after">${opt(after.id)}</select></label>
+      </div>
+      <div class="compare-slider" style="margin-top:10px">
+        <img src="${photoURL(before)}" alt="Antes, ${fmtDay(before.date)}">
+        <img data-after src="${photoURL(after)}" alt="Después, ${fmtDay(after.date)}" style="clip-path:inset(0 0 0 50%)">
+        <span class="cs-line" style="left:50%"></span>
+        <span class="cs-tag l">${fmtShort(before.date)}</span><span class="cs-tag r">${fmtShort(after.date)}</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Desliza para comparar antes y después">
       </div>` : '';
   const grid = photos.length
     ? `<div class="photos" style="margin-top:10px">${[...photos].reverse().map((p) => `<button type="button" data-photo-id="${p.id}" aria-label="Foto del ${fmtDay(p.date)}">
@@ -165,6 +176,7 @@ export function renderProgress(root, app) {
 
     <section class="card">
       <div class="card-head"><h2>Calendario</h2><span class="chip">${okDays} de ${pastDays} días</span></div>
+      <p class="small" data-streak style="margin:-4px 0 10px;color:var(--flame);font-weight:700">Racha ${st.streak} · récord ${st.best}</p>
       <div class="cal-wrap"><div class="cal-days">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span>${dayLetter(i)}</span>`).join('')}</div>
         <div class="cal" style="grid-template-columns:repeat(${nWeeks},minmax(0,1fr))">${cal}</div></div>
       <div class="legend"><span><i style="background:var(--lime);box-shadow:inset 0 0 0 2px #e4ffc2"></i>Completo</span><span><i style="background:var(--lime)"></i>Cumplido</span>
@@ -173,7 +185,7 @@ export function renderProgress(root, app) {
 
     <section class="card">
       <h2>Medallas</h2>
-      <div class="medals">${medals.map((m) => `<div class="medal ${m.date ? '' : 'off'}">${medalSVG(m.label, !!m.date)}<b>${esc(m.label)}</b>
+      <div class="medals">${medals.map((m) => `<div class="medal ${m.date ? '' : 'off'}">${medalSVG(m.short, !!m.date)}<b>${esc(m.label)}</b>
         <span>${m.date ? fmtShort(m.date) : 'Pendiente'}</span></div>`).join('')}</div>
     </section>
 
@@ -185,7 +197,7 @@ export function renderProgress(root, app) {
 
     <section class="card">
       <div class="card-head"><h2>Fotos</h2>
-        <label class="btn small">${icon('camera')} Foto<input type="file" accept="image/*" capture="environment" hidden data-add-photo></label></div>
+        <label class="btn small">${icon('camera')} Foto<input type="file" accept="image/*" hidden data-add-photo></label></div>
       ${compare}${grid}
     </section>
 
@@ -238,7 +250,19 @@ export function renderProgress(root, app) {
     if (t.dataset.photoId) return photoSheet(Number(t.dataset.photoId), app);
     return undefined;
   };
+  root.oninput = (e) => {
+    if (!e.target.matches('.compare-slider input[type=range]')) return;
+    const v = Number(e.target.value);
+    const box = e.target.closest('.compare-slider');
+    box.querySelector('[data-after]').style.clipPath = `inset(0 0 0 ${v}%)`;
+    box.querySelector('.cs-line').style.left = `${v}%`;
+  };
   root.onchange = async (e) => {
+    if (e.target.matches('[data-cmp]')) {
+      compareIds = { ...compareIds, [e.target.dataset.cmp]: Number(e.target.value) };
+      app.render();
+      return;
+    }
     if (!e.target.matches('[data-add-photo]')) return;
     const file = e.target.files?.[0];
     if (!file) return;

@@ -137,7 +137,7 @@ export function renderToday(root, app) {
   }
   if (ids.includes('foto')) {
     todo.push(`<div class="todo"><p>Foto del mes, con la misma luz y postura</p>
-      <label class="btn small">${icon('camera')} Foto<input type="file" accept="image/*" capture="environment" hidden data-photo></label></div>`);
+      <label class="btn small">${icon('camera')} Foto<input type="file" accept="image/*" hidden data-photo></label></div>`);
   }
   const navidad = rem.find((r) => r.id === 'navidad');
   if (navidad) todo.push(`<div class="todo"><p>${esc(navidad.text)}</p></div>`);
@@ -485,7 +485,7 @@ async function dizzySheet(key) {
 function medalSheet(list) {
   openSheet({
     title: list.length > 1 ? '¡Medallas nuevas!' : '¡Medalla nueva!',
-    content: `<div class="medals">${list.map((m) => `<div class="medal">${medalSVG(m.label)}<b>${esc(m.label)}</b></div>`).join('')}</div>
+    content: `<div class="medals">${list.map((m) => `<div class="medal">${medalSVG(m.short)}<b>${esc(m.label)}</b></div>`).join('')}</div>
       <p class="muted" style="text-align:center">Queda guardada en Progreso.</p>
       <button class="btn primary block" type="button" data-close>Seguir</button>`,
     onMount: ({ el }) => confetti(el.querySelector('.medals')),
