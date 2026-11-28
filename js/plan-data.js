@@ -123,12 +123,13 @@ export const GYM_NOTES = [
   'Usar seguros o pedir ayuda en banca.',
 ];
 
+// run / walk en minutos; reps = repeticiones. La última fila es carrera continua (25–35 min, guiada a 30).
 export const RUN_PLAN = [
-  { from: 1, to: 4, text: '1 min trote + 2 andando, 8 veces' },
-  { from: 5, to: 8, text: '2 min trote + 2 andando, 7 veces' },
-  { from: 9, to: 12, text: '3 min trote + 1,5 andando, 6 veces' },
-  { from: 13, to: 18, text: '5 min trote + 1 andando, 5 veces' },
-  { from: 19, to: 26, text: '25–35 min seguidos' },
+  { from: 1, to: 4, text: '1 min trote + 2 andando, 8 veces', run: 1, walk: 2, reps: 8 },
+  { from: 5, to: 8, text: '2 min trote + 2 andando, 7 veces', run: 2, walk: 2, reps: 7 },
+  { from: 9, to: 12, text: '3 min trote + 1,5 andando, 6 veces', run: 3, walk: 1.5, reps: 6 },
+  { from: 13, to: 18, text: '5 min trote + 1 andando, 5 veces', run: 5, walk: 1, reps: 5 },
+  { from: 19, to: 26, text: '25–35 min seguidos', run: 30, walk: 0, reps: 1 },
 ];
 
 export const RUN_NOTES = [
@@ -173,10 +174,13 @@ export const SHOPPING = [
 ];
 
 export const MEDALS = [
-  { id: 'w120', kg: 120, label: '120 kg' },
-  { id: 'w115', kg: 115, label: '115 kg' },
-  { id: 'w110', kg: 110, label: '110 kg' },
-  { id: 'w105', kg: 105, label: '105 kg' },
-  { id: 'w100', kg: 100, label: '100 kg' },
-  { id: 'run5', km: 5, label: 'Primeros 5 km' },
+  { id: 'w120', kg: 120, label: '120 kg', short: '120' },
+  { id: 'w115', kg: 115, label: '115 kg', short: '115' },
+  { id: 'w110', kg: 110, label: '110 kg', short: '110' },
+  { id: 'w105', kg: 105, label: '105 kg', short: '105' },
+  { id: 'w100', kg: 100, label: '100 kg', short: '100' },
+  { id: 'run5', km: 5, label: 'Primeros 5 km', short: '5 km' },
+  { id: 's7', streak: 7, label: 'Racha de 7 días', short: '7 d' },
+  { id: 's30', streak: 30, label: 'Racha de 30 días', short: '30 d' },
+  { id: 's100', streak: 100, label: 'Racha de 100 días', short: '100 d' },
 ];

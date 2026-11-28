@@ -5,6 +5,7 @@ import {
 } from './plan-data.js';
 
 const PLAN_DAYS = 182;
+const STREAK_MILESTONES = [7, 30, 100];
 
 export function habitsFor(key) {
   const wd = weekday(key);
@@ -44,14 +45,18 @@ export function dayResult(key, day, hasWeight) {
 export function streakInfo(startKey, todayKey, isCumplido) {
   const states = {};
   const comodin = {};
+  const reached = {};
   let streak = 0;
-  if (diffDays(startKey, todayKey) < 0) return { streak: 0, states, comodinUsedThisWeek: false };
+  let best = 0;
+  if (diffDays(startKey, todayKey) < 0) return { streak: 0, best: 0, reached, states, comodinUsedThisWeek: false };
   for (let k = startKey; diffDays(k, todayKey) >= 0; k = addDays(k, 1)) {
     const ok = isCumplido(k);
     const w = planWeek(k, startKey);
     if (ok) {
       states[k] = 'ok';
       streak++;
+      best = Math.max(best, streak);
+      for (const n of STREAK_MILESTONES) if (streak === n && !reached[n]) reached[n] = k;
     } else if (k === todayKey) {
       states[k] = 'today';
     } else if (!comodin[w]) {
@@ -62,7 +67,7 @@ export function streakInfo(startKey, todayKey, isCumplido) {
       streak = 0;
     }
   }
-  return { streak, states, comodinUsedThisWeek: !!comodin[planWeek(todayKey, startKey)] };
+  return { streak, best, reached, states, comodinUsedThisWeek: !!comodin[planWeek(todayKey, startKey)] };
 }
 
 export function targetWeight(key, s) {
@@ -210,12 +215,15 @@ export function remindersFor(key, startKey, { measures = [], photos = [] } = {})
   return out;
 }
 
-export function medals(weights, runs) {
+export function medals(weights, runs, reached = {}) {
   const ws = [...weights].sort((a, b) => diffDays(b.date, a.date));
   const rs = [...runs].sort((a, b) => diffDays(b.date, a.date));
   return MEDALS.map((m) => {
-    const hit = m.kg != null ? ws.find((w) => Number(w.kg) <= m.kg) : rs.find((r) => Number(r.km) >= m.km);
-    return { id: m.id, label: m.label, date: hit ? hit.date : null };
+    let date = null;
+    if (m.kg != null) date = ws.find((w) => Number(w.kg) <= m.kg)?.date ?? null;
+    else if (m.km != null) date = rs.find((r) => Number(r.km) >= m.km)?.date ?? null;
+    else if (m.streak != null) date = reached[m.streak] ?? null;
+    return { id: m.id, label: m.label, short: m.short, date };
   });
 }
 
@@ -227,4 +235,70 @@ export function runFor(week) {
 export function freeMealUsed(key, days, startKey) {
   const w = planWeek(key, startKey);
   return weekDays(w, startKey).some((k) => k !== key && days[k]?.freeMeal);
+}
+
+export function runSegments(week) {
+  const w = Math.min(Math.max(week, 1), RUN_PLAN[RUN_PLAN.length - 1].to);
+  const row = RUN_PLAN.find((r) => w >= r.from && w <= r.to);
+  const out = [{ kind: 'walk', sec: 300, label: 'Calentamiento: anda' }];
+  if (row.reps === 1 && !row.walk) {
+    out.push({ kind: 'run', sec: row.run * 60, label: 'Corre seguido' });
+    return out;
+  }
+  for (let i = 1; i <= row.reps; i++) {
+    out.push({ kind: 'run', sec: row.run * 60, label: `Trota · ${i} de ${row.reps}` });
+    out.push({ kind: 'walk', sec: row.walk * 60, label: `Anda · ${i} de ${row.reps}` });
+  }
+  return out;
+}
+
+export function weekSummary(week, { days, weights, runs, settings, todayKey }) {
+  const start = settings.startDate;
+  const all = weekDays(week, start);
+  const counted = all.filter((k) => diffDays(k, todayKey) >= 0);
+  const weighed = new Set(weights.map((w) => w.date));
+  const avgs = weeklyAverages(weights, start);
+  const avg = avgs[week] ?? null;
+  const prevAvg = avgs[week - 1] ?? null;
+  const gymDays = counted.filter((k) => weekday(k) <= 4);
+  const sleeps = counted.map((k) => days[k]?.sleep).filter((h) => h != null);
+  return {
+    week,
+    from: all[0],
+    to: all[6],
+    total: counted.length,
+    cumplidos: counted.filter((k) => dayResult(k, days[k], weighed.has(k)).cumplido).length,
+    avg,
+    prevAvg,
+    delta: avg != null && prevAvg != null ? Math.round((avg - prevAvg) * 100) / 100 : null,
+    workouts: gymDays.filter((k) => days[k]?.habits?.entreno).length,
+    workoutsPlanned: gymDays.length,
+    km: Math.round(runs.filter((r) => planWeek(r.date, start) === week).reduce((a, r) => a + (Number(r.km) || 0), 0) * 100) / 100,
+    sleepAvg: sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : null,
+  };
+}
+
+/** Fecha estimada para llegar a la meta, con la tendencia de las últimas 4 medias semanales. */
+export function projection(weights, settings, todayKey) {
+  const start = settings.startDate;
+  const current = planWeek(todayKey, start);
+  const avgs = weeklyAverages(weights.filter((w) => diffDays(w.date, todayKey) >= 0), start);
+  const pts = Object.entries(avgs).map(([w, y]) => [Number(w), y]).filter(([w]) => w <= current).sort((a, b) => a[0] - b[0]).slice(-4);
+  if (pts.length < 2) return { date: null, rate: null };
+  const n = pts.length;
+  const mx = pts.reduce((a, p) => a + p[0], 0) / n;
+  const my = pts.reduce((a, p) => a + p[1], 0) / n;
+  const slope = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+  const rate = Math.round(-slope * 100) / 100;
+  const [lastWeek, last] = pts[n - 1];
+  if (last <= settings.goal) return { date: null, rate, reached: true };
+  if (rate < 0.1) return { date: null, rate };
+  const days = Math.round(((last - settings.goal) / rate) * 7);
+  return { date: addDays(start, (lastWeek - 1) * 7 + 3 + days), rate };
+}
+
+export function greeting(hour) {
+  if (hour >= 6 && hour < 13) return 'Buenos días';
+  if (hour >= 13 && hour < 21) return 'Buenas tardes';
+  return 'Buenas noches';
 }

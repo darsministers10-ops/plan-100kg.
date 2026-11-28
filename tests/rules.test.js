@@ -237,7 +237,7 @@ test('medallas: el primer peso a 120 o menos y la primera carrera de 5 km', () =
   assert.equal(byId.w120, '2027-01-20');
   assert.equal(byId.w115, null);
   assert.equal(byId.run5, '2027-04-01');
-  assert.equal(m.length, 6);
+  assert.equal(m.length, 9); // 5 de peso, 5 km y 3 de racha
 });
 
 test('running de cada semana', () => {
