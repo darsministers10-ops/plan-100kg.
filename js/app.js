@@ -7,11 +7,13 @@ import { renderShopping } from './ui/shopping.js';
 import { renderSettings } from './ui/settings.js';
 import { renderOnboarding } from './ui/onboarding.js';
 import { esc } from './ui/html.js';
+import { todayKey } from './dates.js';
 
 const ROUTES = { hoy: renderToday, progreso: renderProgress, plan: renderPlan, compra: renderShopping, ajustes: renderSettings };
 const root = document.getElementById('app');
 const tabs = document.getElementById('tabs');
 let current = null;
+let renderedDay = null;
 
 const routeName = () => (ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'hoy');
 
@@ -22,6 +24,7 @@ const app = {
     else app.render();
   },
   render() {
+    renderedDay = todayKey();
     root.onclick = root.onchange = root.oninput = root.onsubmit = null;
     if (!state.settings.startWeight) {
       tabs.hidden = true;
@@ -58,7 +61,10 @@ async function start() {
   }
   requestPersist();
   addEventListener('hashchange', () => app.render());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('.sheet-wrap')) app.render(); });
+  // Al volver a la app solo se redibuja si ha cambiado el día; así no se pierde lo que estabas escribiendo.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && todayKey() !== renderedDay && !document.querySelector('.sheet-wrap')) app.render();
+  });
   app.render();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     // Al llegar una versión nueva, recarga cuando no haya nada a medias.

@@ -43,6 +43,19 @@ const shot = (name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`), 
 
 await page.goto(BASE);
 
+await check('volver a la app desde otra no borra lo que estás escribiendo', async () => {
+  await page.locator('input[name="peso"]').fill('125');
+  await page.locator('input[name="cintura"]').fill('110');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert((await page.locator('input[name="peso"]').inputValue()) === '125', 'el peso escrito sigue ahí');
+  assert((await page.locator('input[name="cintura"]').inputValue()) === '110', 'la cintura escrita sigue ahí');
+});
+
 await check('la bienvenida pide el peso de partida', async () => {
   await page.locator('input[name="peso"]').fill('125');
   await page.locator('input[name="cintura"]').fill('110');
