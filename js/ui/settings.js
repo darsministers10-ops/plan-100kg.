@@ -35,6 +35,16 @@ export function renderSettings(root, app) {
       </div>
     </section>
 
+    <section class="card">
+      <h2>Recordatorios</h2>
+      <p class="muted">Avisos en el calendario del móvil: pesarte (L, X, J 7:30), cocinar (D 11:00 y X 12:00), pasar el pollo a la nevera (M 21:30), dejar la comida lista (L y J 22:00, V 20:30) y marcar el día (22:30).</p>
+      <a class="btn primary block" data-ics href="recordatorios.ics" target="_blank" rel="noopener" style="margin-top:12px;text-decoration:none">Añadir al calendario</a>
+      <p class="muted small" style="margin-top:8px">${ios
+        ? 'Se abre en Safari: toca «Añadir todo».'
+        : 'En Android se descarga un archivo: ábrelo con Calendario. Si no deja, impórtalo en calendar.google.com, en Configuración, Importar.'}
+        Después puedes cambiar las horas en tu calendario.</p>
+    </section>
+
     ${isStandalone() ? '' : `<section class="card">
       <h2>Instalar en el móvil</h2>
       ${window.__installPrompt ? `<button class="btn primary block" type="button" data-act="install" style="margin-top:6px">Instalar la app</button>` : ''}

@@ -118,3 +118,9 @@ test('calendario: 7 recordatorios con hora de Madrid hasta el final del plan', (
   assert.equal(ics.match(/BEGIN:VALARM/g).length, 7);
   for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
 });
+
+test('recordatorios.ics del repositorio está al día (si falla: node tools/make-ics.mjs)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const file = readFileSync(new URL('../recordatorios.ics', import.meta.url), 'utf8');
+  assert.equal(file, buildICS(DEFAULTS));
+});

@@ -195,6 +195,9 @@ await check('Compra: total, marcar, editar precio y nueva compra', async () => {
 await check('Ajustes: exportar, borrar todo e importar recupera todo con fotos', async () => {
   await p2.goto(BASE + '#ajustes');
   await p2.screenshot({ path: path.join(SHOTS, '06-ajustes.png'), fullPage: true });
+  const ics = await p2.locator('a[data-ics]').getAttribute('href');
+  const res = await p2.request.get(new URL(ics, BASE).href);
+  assert(res.ok() && (await res.text()).includes('BEGIN:VCALENDAR'), 'el calendario se descarga');
   const [dl] = await Promise.all([p2.waitForEvent('download', { timeout: 8000 }), p2.locator('[data-act="export"]').click({ timeout: 8000 })]);
   const file = path.join(SHOTS, 'export.json');
   await dl.saveAs(file);
