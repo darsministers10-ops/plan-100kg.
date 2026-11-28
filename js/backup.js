@@ -3,6 +3,8 @@ import { STORES, dumpAll, restoreAll } from './db.js';
 import { todayKey } from './dates.js';
 
 const APP = 'plan-100kg';
+const DATED = ['days', 'weights', 'measures', 'workouts', 'runs', 'photos'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const FORMAT = 1;
 
 async function blobToDataURL(blob) {
@@ -45,6 +47,11 @@ export function validateImport(obj) {
   for (const p of obj.stores.photos ?? []) {
     if (typeof p?.data !== 'string') return { ok: false, error: 'La copia está dañada (photos).' };
   }
+  for (const name of DATED) {
+    for (const row of obj.stores[name] ?? []) {
+      if (!row || typeof row !== 'object' || !DATE_RE.test(row.date)) return { ok: false, error: `La copia está dañada (${name}).` };
+    }
+  }
   return { ok: true };
 }
 
@@ -55,26 +62,36 @@ export function restoreFromExport(obj) {
   return stores;
 }
 
-/** Ofrece el archivo con Compartir (móvil) o lo descarga. Devuelve 'shared' | 'downloaded' | 'cancelled'. */
-export async function exportFile() {
+/** Prepara el archivo de la copia (puede tardar con muchas fotos). */
+export async function prepareExport() {
   const exp = await buildExport(await dumpAll());
-  const name = `plan-100kg-${todayKey()}.json`;
-  const file = new File([JSON.stringify(exp)], name, { type: 'application/json' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Copia del plan 100 kg' });
-      return 'shared';
-    } catch (e) {
-      if (e?.name === 'AbortError') return 'cancelled';
-    }
+  return new File([JSON.stringify(exp)], `plan-100kg-${todayKey()}.json`, { type: 'application/json' });
+}
+
+/** ¿Se puede ofrecer con Compartir? (iPhone y Android). */
+export const canShareFile = (file) => !!navigator.canShare?.({ files: [file] });
+
+/**
+ * Comparte el archivo. Llamar directamente desde un toque: Safari exige que Compartir
+ * se abra justo después de tocar. Devuelve 'shared' | 'cancelled'.
+ */
+export async function shareFile(file) {
+  try {
+    await navigator.share({ files: [file], title: 'Copia del plan 100 kg' });
+    return 'shared';
+  } catch (e) {
+    if (e?.name === 'AbortError') return 'cancelled';
+    throw e;
   }
+}
+
+export function downloadFile(file) {
   const url = URL.createObjectURL(file);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-  return 'downloaded';
 }
 
 /** Lee el archivo y, si es válido, sustituye todos los datos. Lanza un Error con el motivo si no. */

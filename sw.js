@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra sin conexión.
 // La versión y la lista las escribe tools/bump-sw.mjs (no editar a mano).
-const VERSION = 'v-a3a6468f13';
+const VERSION = 'v-9ad48776b5';
 const FILES = ["./","index.html","styles.css","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","js/app.js","js/backup.js","js/dates.js","js/db.js","js/plan-data.js","js/rules.js","js/state.js","js/ui/charts.js","js/ui/confetti.js","js/ui/html.js","js/ui/medal.js","js/ui/onboarding.js","js/ui/photo-util.js","js/ui/plan.js","js/ui/progress.js","js/ui/settings.js","js/ui/sheet.js","js/ui/shopping.js","js/ui/today.js"];
 const CACHE = `plan-100kg-${VERSION}`;
 

@@ -179,6 +179,41 @@ await check('Ajustes: exportar, borrar todo e importar recupera todo con fotos',
   assert(exp.stores.kv.find((r) => r.k === 'shopping').v.items[0].price === 6.5, 'la compra va en la copia');
 });
 
+// Cuarto escenario: exportar en un móvil con Compartir (como iPhone) abre Compartir desde un toque nuevo.
+const ctx4 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES', serviceWorkers: 'block' });
+ctx4.setDefaultTimeout(8000);
+await ctx4.addInitScript(() => {
+  window.__shared = [];
+  navigator.canShare = (d) => !!d?.files?.length;
+  navigator.share = async (d) => { if (!navigator.userActivation.isActive) throw new DOMException('sin toque', 'NotAllowedError'); window.__shared.push(d.files.map((f) => f.name)); };
+});
+const p4 = await ctx4.newPage();
+p4.on('pageerror', (e) => errors.push(e.message));
+await p4.clock.install({ time: new Date('2027-01-18T20:00:00+01:00') });
+await check('exportar con Compartir abre una hoja y comparte el archivo', async () => {
+  await p4.goto(BASE);
+  await p4.locator('[data-import]').setInputFiles(fixturePath);
+  await p4.locator('.habit').first().waitFor();
+  await p4.goto(BASE + '#ajustes');
+  await p4.locator('[data-act="export"]').click();
+  await p4.locator('.sheet [data-share]').click();
+  await p4.waitForFunction(() => window.__shared.length === 1);
+  const names = await p4.evaluate(() => window.__shared[0]);
+  assert(/^plan-100kg-2027-01-18\.json$/.test(names[0]), `archivo: ${names}`);
+  assert(/Última copia: lunes 18 ene/.test(await p4.locator('#app').textContent()), 'apunta la fecha de la copia');
+});
+
+// Quinto escenario: sin almacenamiento, aviso claro en vez de pantalla en blanco.
+const ctx5 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+ctx5.setDefaultTimeout(8000);
+await ctx5.addInitScript(() => { Object.defineProperty(window, 'indexedDB', { get: () => undefined }); });
+const p5 = await ctx5.newPage();
+await check('sin almacenamiento muestra un aviso', async () => {
+  await p5.goto(BASE);
+  await p5.locator('.fatal h1').waitFor();
+  assert(/No se pueden guardar datos/.test(await p5.locator('.fatal h1').textContent()), 'aviso');
+});
+
 // Tercer escenario: la app funciona sin conexión gracias al service worker.
 const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Madrid', locale: 'es-ES' });
 ctx3.setDefaultTimeout(8000);

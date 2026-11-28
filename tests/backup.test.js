@@ -43,3 +43,12 @@ test('exportar e importar recupera todo, fotos incluidas', async () => {
   assert.deepEqual([...new Uint8Array(await blob.arrayBuffer())], [1, 2, 3, 250]);
   assert.equal(stores.photos[0].data, undefined);
 });
+
+test('rechaza filas con fechas que no son AAAA-MM-DD', () => {
+  const bad = { app: 'plan-100kg', version: 1, stores: { weights: [{ date: '"><img src=x>', kg: 120 }] } };
+  const r = validateImport(bad);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /weights/);
+  const badPhoto = { app: 'plan-100kg', version: 1, stores: { photos: [{ id: 1, date: 'ayer', data: 'data:image/png;base64,AA==' }] } };
+  assert.equal(validateImport(badPhoto).ok, false);
+});

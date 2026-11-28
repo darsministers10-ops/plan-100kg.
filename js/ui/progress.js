@@ -156,7 +156,7 @@ export function renderProgress(root, app) {
       <div class="chart-legend"><span style="--c:var(--lime)">Media semanal</span><span style="--c:#6b7a73">Cada pesada</span><span class="dash" style="--c:var(--flame)">Objetivo</span></div>
       ${weights.length ? `<details style="margin-top:10px"><summary class="muted small">Todas las pesadas (${weights.length})</summary>
         <table class="data" style="margin-top:6px"><tbody>${[...weights].reverse().map((w) => `<tr><td>${fmtDay(w.date)}</td><td class="r">${fmtNum(w.kg, 1)} kg</td>
-          <td class="r"><button class="icon-btn" type="button" data-delw="${w.date}" aria-label="Borrar el peso del ${fmtDay(w.date)}">${icon('trash')}</button></td></tr>`).join('')}</tbody></table></details>` : ''}
+          <td class="r"><button class="icon-btn" type="button" data-delw="${esc(w.date)}" aria-label="Borrar el peso del ${fmtDay(w.date)}">${icon('trash')}</button></td></tr>`).join('')}</tbody></table></details>` : ''}
     </section>
 
     <section class="card">

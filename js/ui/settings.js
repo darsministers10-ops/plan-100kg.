@@ -1,10 +1,10 @@
 // Pantalla Ajustes: datos de partida, copia de seguridad, instalar y borrar.
 import { state, load, saveSettings, saveFlags, saveAdjustments, resetShopping, DEFAULT_ADJ } from '../state.js';
 import { clearAll } from '../db.js';
-import { exportFile, importFile } from '../backup.js';
+import { prepareExport, canShareFile, shareFile, downloadFile, importFile } from '../backup.js';
 import { fmtNum, parseNum, todayKey, fmtDay } from '../dates.js';
 import { esc, icon } from './html.js';
-import { confirmSheet, toast } from './sheet.js';
+import { confirmSheet, openSheet, toast } from './sheet.js';
 import { adjustmentsText } from './progress.js';
 
 const FIELDS = [
@@ -122,15 +122,38 @@ export function renderSettings(root, app) {
     if (!b) return;
     switch (b.dataset.act) {
       case 'export': {
+        let file;
         try {
-          const how = await exportFile();
-          if (how === 'cancelled') return;
-          await saveFlags({ lastExport: todayKey() });
-          toast(how === 'shared' ? 'Copia lista.' : 'Copia descargada.');
-          app.render();
+          file = await prepareExport();
         } catch (err) {
-          toast(err.message || 'No se pudo exportar.');
+          toast(err.message || 'No se pudo preparar la copia.');
+          return;
         }
+        const done = async (msg) => { await saveFlags({ lastExport: todayKey() }); toast(msg); app.render(); };
+        if (!canShareFile(file)) {
+          downloadFile(file);
+          await done('Copia descargada.');
+          return;
+        }
+        // Compartir tiene que abrirse desde un toque: la copia ya está lista, falta ese toque.
+        openSheet({
+          title: 'Copia lista',
+          content: `<p class="muted">${esc(file.name)} · ${fmtNum(file.size / 1048576, 1)} MB. Guárdala en Archivos o Drive, o envíatela.</p>
+            <button class="btn primary block" type="button" data-share>${icon('share')} Guardar o enviar</button>`,
+          onMount: ({ el, close }) => {
+            el.querySelector('[data-share]').addEventListener('click', async () => {
+              try {
+                const how = await shareFile(file);
+                close();
+                if (how === 'shared') await done('Copia guardada.');
+              } catch {
+                close();
+                downloadFile(file);
+                await done('Copia descargada.');
+              }
+            });
+          },
+        });
         return;
       }
       case 'install': {
