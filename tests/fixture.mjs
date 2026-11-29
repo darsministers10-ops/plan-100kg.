@@ -15,7 +15,7 @@ export function buildFixture({ start = '2026-11-30', days = 50 } = {}) {
     stores.days.push({
       date, freeMeal: wd === 5 && i < 40,
       sleep: miss ? 6 : 7 + (i % 3) * 0.5,
-      habits: { menu: !miss, agua: !miss || i === 24, entreno: !miss, tupper: true, cocinar: true },
+      habits: { menu: !miss, agua: !miss || i === 24, creatina: !miss, entreno: !miss, tupper: true, cocinar: true },
     });
     if ([0, 2, 3].includes(wd)) stores.weights.push({ date, kg: Math.round((125 - i * 0.13 + ((i * 7) % 5) * 0.12) * 10) / 10 });
     const week = Math.floor(i / 7);

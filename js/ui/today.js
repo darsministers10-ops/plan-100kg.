@@ -15,6 +15,7 @@ import { startRunTimer } from './run-timer.js';
 import { summaryBanner, openSummary } from './summary.js';
 import { helloText } from './welcome.js';
 import { phraseFor } from '../phrases.js';
+import { songFor, spotifyURL } from '../songs.js';
 
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
@@ -68,6 +69,7 @@ export function renderToday(root, app) {
       case 'sueno': return day.sleep != null ? `${fmtH(day.sleep)} anoche` : 'Toca para apuntar las horas';
       case 'peso': return state.weights[key] ? fmtKg(state.weights[key].kg) : 'Toca para apuntar';
       case 'tupper': return 'Tupper en la bolsa con acumuladores';
+      case 'creatina': return 'Con agua, a la hora que quieras';
       case 'cocinar': return wd === 6 ? 'Para lunes a miércoles' : 'Para jueves a sábado';
       case 'entreno': {
         if (plan.kind === 'gym') {
@@ -169,6 +171,7 @@ export function renderToday(root, app) {
         ${icon('meal')} ${day.freeMeal ? 'Comida libre hoy' : usedFree ? 'Libre ya usada' : 'Comida libre'}</button>
       <button class="btn" type="button" data-act="weight">${icon('scale')} Apuntar peso</button>
     </div>
+    ${isToday ? songLink(today) : ''}
     ${todo.length ? `<section class="card"><h2>Esta semana toca</h2>${todo.join('')}</section>` : ''}
     <section class="card">
       <div class="card-head"><h2>Semana ${stripWeek}</h2>
@@ -384,6 +387,7 @@ function workoutSheet(key, app) {
         </div>
         ${ex.unit === 's' ? '' : `<label class="check-line"><input type="checkbox" data-e="${i}" ${ex.easy ? 'checked' : ''}> Me sobraban 2 repeticiones en todas</label>`}
       </div>`).join('')}
+      ${songLink(key)}
       <div class="btn-row">
         <button class="btn ghost" type="button" data-quick>Hecho sin apuntar</button>
         <button class="btn primary" type="button" data-save>Guardar</button>
@@ -432,6 +436,7 @@ function runSheet(key, app, guided = null) {
     content: `${guided ? `<div class="banner lime"><p><b>${guided.completed ? '¡Sesión completa!' : 'Sesión guardada a medias.'}</b> Apunta los kilómetros si los sabes.</p></div>` : `
       <div class="note"><b>Semana ${week}:</b> ${esc(runFor(week))}</div>
       <button class="btn primary block" type="button" data-guided>${icon('right')} Empezar sesión guiada</button>
+      ${songLink(key)}
       <p class="muted small">Te avisa con pitido y voz en cada cambio y deja la pantalla encendida. Mejor con auriculares.</p>
       <ul class="bullets muted small">${RUN_NOTES.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`}
       <div class="grid-2">
@@ -493,4 +498,12 @@ function medalSheet(list) {
       <button class="btn primary block" type="button" data-close>Seguir</button>`,
     onMount: ({ el }) => confetti(el.querySelector('.medals')),
   });
+}
+
+/** Canción del día con enlace a Spotify (se abre fuera de la app). */
+function songLink(key) {
+  const song = songFor(key);
+  return `<a class="song" data-song href="${esc(spotifyURL(song))}" target="_blank" rel="noopener">
+    ${icon('music')}<span class="song-txt"><span class="muted small">Canción del día</span><b>${esc(song.title)}</b><span class="muted small">${esc(song.artist)}</span></span>
+    <span class="song-cta">Spotify</span></a>`;
 }

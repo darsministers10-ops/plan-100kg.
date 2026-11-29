@@ -7,6 +7,7 @@ export const DEFAULTS = { startDate: '2026-11-30', weeks: 26, goal: 100 };
 export const HABITS = [
   { id: 'menu', label: 'Menú del día cumplido', days: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'agua', label: 'Beber 3 L de agua', days: [0, 1, 2, 3, 4, 5, 6] },
+  { id: 'creatina', label: 'Tomar creatina (3–5 g)', days: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'sueno', label: 'Dormir 7 h', days: [0, 1, 2, 3, 4, 5, 6] },
   { id: 'entreno', label: 'Entreno o cardio', days: [0, 1, 2, 3, 4], optionalDays: [5] },
   { id: 'tupper', label: 'Comida de mañana lista', days: [0, 3, 4] },
@@ -147,6 +148,8 @@ export const COOKING = [
   'Para variar sabor: pimentón, curry, o ajo y limón.',
   'Una comida libre por semana. En Navidad (semanas 4 y 5) no se compensa: se vuelve al menú en la siguiente comida.',
 ];
+
+export const CREATINE = 'Creatina monohidrato: 3–5 g al día con agua, todos los días (también los de descanso), a la hora que quieras. Sin fase de carga. Coméntalo en el chequeo médico.';
 
 export const SAFETY = {
   medical: 'Antes de empezar fuerte: chequeo médico (tensión, azúcar, colesterol y corazón).',

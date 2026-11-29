@@ -351,6 +351,13 @@ table.data .r { text-align: right; font-variant-numeric: tabular-nums; white-spa
 .welcome blockquote { margin: 22px 0; padding-left: 14px; border-left: 3px solid var(--lime); font-size: 20px; line-height: 1.4; font-style: italic; }
 .welcome form { margin-top: 8px; }
 
+/* Canción del día */
+.song { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 14px; border-radius: 16px; background: var(--s1); color: var(--ink); text-decoration: none; min-height: 56px; }
+.song .i { color: var(--lime); }
+.song-txt { display: grid; line-height: 1.25; }
+.song-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-cta { background: #1db954; color: #04130a; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 999px; }
+
 /* Resumen semanal */
 .sum-big { font-size: 22px; font-weight: 600; }
 .sum-big b { font-size: 44px; color: var(--lime); margin-right: 4px; }

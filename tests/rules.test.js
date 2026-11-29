@@ -11,18 +11,19 @@ const settings = { startDate: S, weeks: 26, goal: 100, startWeight: 125 };
 const noAdj = { pasta: 0, aceite: 0, cutWeek: null, yellowWeeks: [], maintKcal: 0, maintWeeks: [] };
 const allHabits = { menu: true, agua: true, sueno: true, entreno: true, tupper: true, peso: true, cocinar: true };
 
-test('el lunes tiene 6 hábitos obligatorios, como en el boceto', () => {
+test('el lunes tiene 7 hábitos obligatorios: los del boceto y la creatina', () => {
   const hs = habitsFor(S);
-  assert.deepEqual(hs.map((h) => h.id), ['menu', 'agua', 'sueno', 'entreno', 'tupper', 'peso']);
+  assert.deepEqual(hs.map((h) => h.id), ['menu', 'agua', 'creatina', 'sueno', 'entreno', 'tupper', 'peso']);
   assert.ok(hs.every((h) => !h.optional));
-  assert.equal(hs[3].label, 'Entreno: pierna');
+  assert.equal(hs[4].label, 'Entreno: pierna');
+  assert.equal(hs[2].label, 'Tomar creatina (3–5 g)');
 });
 
 test('el sábado el entreno es opcional y el domingo no hay entreno', () => {
   const sab = habitsFor('2026-12-05');
   assert.equal(sab.find((h) => h.id === 'entreno').optional, true);
   const dom = habitsFor('2026-12-06');
-  assert.deepEqual(dom.map((h) => h.id), ['menu', 'agua', 'sueno', 'cocinar']);
+  assert.deepEqual(dom.map((h) => h.id), ['menu', 'agua', 'creatina', 'sueno', 'cocinar']);
 });
 
 test('comida libre cuenta como menú; sueño cuenta con 7 h o más; pesarse va con el peso', () => {
@@ -34,17 +35,17 @@ test('comida libre cuenta como menú; sueño cuenta con 7 h o más; pesarse va c
 });
 
 test('día cumplido si falta como mucho un obligatorio', () => {
+  const all = { habits: { menu: true, agua: true, creatina: true, entreno: true, tupper: true }, sleep: 8 };
+  assert.deepEqual(dayResult(S, all, true), { required: 7, done: 7, missing: 0, cumplido: true, optionalDone: 0 });
+  assert.equal(dayResult(S, all, false).cumplido, true); // 6/7
   const five = { habits: { menu: true, agua: true, entreno: true, tupper: true }, sleep: 8 };
-  assert.deepEqual(dayResult(S, five, true), { required: 6, done: 6, missing: 0, cumplido: true, optionalDone: 0 });
-  assert.equal(dayResult(S, five, false).cumplido, true); // 5/6
-  const four = { habits: { menu: true, agua: true, entreno: true }, sleep: 8 };
-  assert.equal(dayResult(S, four, false).cumplido, false); // 4/6
+  assert.equal(dayResult(S, five, false).cumplido, false); // 5/7
 });
 
 test('lo opcional no penaliza: sábado sin caminata sigue cumplido', () => {
-  const sab = { habits: { menu: true, agua: true }, sleep: 7 };
+  const sab = { habits: { menu: true, agua: true, creatina: true }, sleep: 7 };
   const r = dayResult('2026-12-05', sab, false);
-  assert.equal(r.required, 3);
+  assert.equal(r.required, 4);
   assert.equal(r.cumplido, true);
 });
 

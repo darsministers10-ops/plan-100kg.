@@ -1,0 +1,78 @@
+// Canción del día para entrenar. El enlace abre la búsqueda de Spotify con esa canción.
+
+export const SONGS = [
+  { title: 'Eye of the Tiger', artist: 'Survivor' },
+  { title: 'Quevedo: Bzrp Music Sessions, Vol. 52', artist: 'Bizarrap, Quevedo' },
+  { title: 'Lose Yourself', artist: 'Eminem' },
+  { title: 'Saoko', artist: 'ROSALÍA' },
+  { title: "'Till I Collapse", artist: 'Eminem' },
+  { title: 'Tití Me Preguntó', artist: 'Bad Bunny' },
+  { title: 'Remember the Name', artist: 'Fort Minor' },
+  { title: 'LALA', artist: 'Myke Towers' },
+  { title: "Can't Hold Us", artist: 'Macklemore & Ryan Lewis' },
+  { title: 'Columbia', artist: 'Quevedo' },
+  { title: 'POWER', artist: 'Kanye West' },
+  { title: 'Gasolina', artist: 'Daddy Yankee' },
+  { title: 'Stronger', artist: 'Kanye West' },
+  { title: 'Danza Kuduro', artist: 'Don Omar, Lucenzo' },
+  { title: 'Believer', artist: 'Imagine Dragons' },
+  { title: 'Pepas', artist: 'Farruko' },
+  { title: 'Thunder', artist: 'Imagine Dragons' },
+  { title: 'TQG', artist: 'KAROL G, Shakira' },
+  { title: 'Thunderstruck', artist: 'AC/DC' },
+  { title: 'Despechá', artist: 'ROSALÍA' },
+  { title: 'Back In Black', artist: 'AC/DC' },
+  { title: 'Me Porto Bonito', artist: 'Bad Bunny, Chencho Corleone' },
+  { title: 'Seven Nation Army', artist: 'The White Stripes' },
+  { title: 'MONACO', artist: 'Bad Bunny' },
+  { title: 'Gonna Fly Now', artist: 'Bill Conti' },
+  { title: 'Hey Mor', artist: 'Ozuna, Feid' },
+  { title: 'HUMBLE.', artist: 'Kendrick Lamar' },
+  { title: 'Normal', artist: 'Feid' },
+  { title: 'SICKO MODE', artist: 'Travis Scott' },
+  { title: 'Shakira: Bzrp Music Sessions, Vol. 53', artist: 'Bizarrap, Shakira' },
+  { title: 'Centuries', artist: 'Fall Out Boy' },
+  { title: 'Tú Me Dejaste De Querer', artist: 'C. Tangana, Niño de Elche, La Húngara' },
+  { title: 'Hall of Fame', artist: 'The Script' },
+  { title: 'A Mí', artist: 'Rels B' },
+  { title: 'Unstoppable', artist: 'Sia' },
+  { title: 'Goteo', artist: 'Duki' },
+  { title: 'Titanium', artist: 'David Guetta, Sia' },
+  { title: 'Ella Baila Sola', artist: 'Eslabon Armado, Peso Pluma' },
+  { title: 'Levels', artist: 'Avicii' },
+  { title: 'La Bachata', artist: 'Manuel Turizo' },
+  { title: 'Wake Me Up', artist: 'Avicii' },
+  { title: "Don't Stop Me Now", artist: 'Queen' },
+  { title: 'We Will Rock You', artist: 'Queen' },
+  { title: 'Run Boy Run', artist: 'Woodkid' },
+  { title: 'Kernkraft 400', artist: 'Zombie Nation' },
+  { title: 'Sandstorm', artist: 'Darude' },
+  { title: 'Blinding Lights', artist: 'The Weeknd' },
+  { title: 'Mr. Brightside', artist: 'The Killers' },
+  { title: 'Uprising', artist: 'Muse' },
+  { title: 'Welcome to the Jungle', artist: "Guns N' Roses" },
+  { title: 'Pump It', artist: 'Black Eyed Peas' },
+  { title: 'Turn Down for What', artist: 'DJ Snake, Lil Jon' },
+  { title: 'Lean On', artist: 'Major Lazer, DJ Snake' },
+  { title: 'Animals', artist: 'Martin Garrix' },
+  { title: 'In Da Club', artist: '50 Cent' },
+  { title: "X Gon' Give It to Ya", artist: 'DMX' },
+  { title: 'Jump Around', artist: 'House of Pain' },
+  { title: 'Numb / Encore', artist: 'JAY-Z, Linkin Park' },
+  { title: 'Not Afraid', artist: 'Eminem' },
+  { title: 'INDUSTRY BABY', artist: 'Lil Nas X, Jack Harlow' },
+  { title: 'Physical', artist: 'Dua Lipa' },
+  { title: "Can't Stop", artist: 'Red Hot Chili Peppers' },
+  { title: 'The Nights', artist: 'Avicii' },
+  { title: 'Bangarang', artist: 'Skrillex' },
+];
+
+export function songFor(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const n = Math.round(Date.UTC(y, m - 1, d) / 86400000);
+  return SONGS[(((n * 11) % SONGS.length) + SONGS.length) % SONGS.length];
+}
+
+export function spotifyURL(song) {
+  return `https://open.spotify.com/search/${encodeURIComponent(`${song.title} ${song.artist}`.replace(/,/g, ''))}`;
+}

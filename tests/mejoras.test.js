@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { runSegments, streakInfo, medals, weekSummary, projection, greeting } from '../js/rules.js';
 import { phraseFor, PHRASES } from '../js/phrases.js';
 import { buildICS } from '../js/ics.js';
+import { SONGS, songFor, spotifyURL } from '../js/songs.js';
 import { addDays } from '../js/dates.js';
 import { DEFAULTS } from '../js/plan-data.js';
 
@@ -52,7 +53,7 @@ test('resumen de la semana', () => {
   const days = {};
   for (let i = 0; i < 7; i++) {
     const k = addDays(S, 7 + i);
-    days[k] = { habits: { menu: true, agua: true, entreno: i < 4, tupper: true, cocinar: true }, sleep: i === 0 ? 6 : 8 };
+    days[k] = { habits: { menu: true, agua: true, creatina: true, entreno: i < 4, tupper: true, cocinar: true }, sleep: i === 0 ? 6 : 8 };
   }
   const weights = [{ date: S, kg: 125 }, { date: '2026-12-02', kg: 124 }, { date: '2026-12-07', kg: 123.8 }, { date: '2026-12-09', kg: 123.2 }];
   const runs = [{ date: '2026-12-10', km: 2.5, min: 20 }];
@@ -123,4 +124,13 @@ test('recordatorios.ics del repositorio está al día (si falla: node tools/make
   const { readFileSync } = await import('node:fs');
   const file = readFileSync(new URL('../recordatorios.ics', import.meta.url), 'utf8');
   assert.equal(file, buildICS(DEFAULTS));
+});
+
+test('canción del día: fija para cada día, distinta al siguiente y con enlace a Spotify', () => {
+  assert.ok(SONGS.length >= 50);
+  assert.ok(SONGS.every((x) => x.title && x.artist));
+  assert.equal(new Set(SONGS.map((x) => x.title + x.artist)).size, SONGS.length);
+  assert.deepEqual(songFor('2026-11-30'), songFor('2026-11-30'));
+  assert.notDeepEqual(songFor('2026-11-30'), songFor('2026-12-01'));
+  assert.equal(spotifyURL({ title: 'Eye of the Tiger', artist: 'Survivor' }), 'https://open.spotify.com/search/Eye%20of%20the%20Tiger%20Survivor');
 });

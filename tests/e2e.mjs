@@ -65,10 +65,12 @@ await check('la bienvenida pide el peso de partida', async () => {
   await page.locator('.habit').first().waitFor();
 });
 
-await check('Hoy muestra el lunes 30 nov con 6 hábitos', async () => {
+await check('Hoy muestra el lunes 30 nov con 7 hábitos y la canción del día', async () => {
   assert((await page.locator('h1').textContent()) === 'lunes 30 nov', 'título');
-  assert((await page.locator('.habit').count()) === 6, 'seis hábitos');
-  assert((await page.locator('.ring-center strong').textContent()) === '0/6', 'anillo 0/6');
+  assert((await page.locator('.habit').count()) === 7, 'siete hábitos');
+  assert((await page.locator('.ring-center strong').textContent()) === '0/7', 'anillo 0/7');
+  assert((await page.locator('[data-habit="creatina"]').count()) === 1, 'creatina');
+  assert((await page.locator('a[data-song]').getAttribute('href')).startsWith('https://open.spotify.com/search/'), 'canción en Spotify');
   await shot('01-hoy-vacio');
 });
 
@@ -76,6 +78,7 @@ await check('marcar el lunes entero lleva 10 toques o menos', async () => {
   taps = 0;
   await tap('[data-habit="menu"]');
   await tap('[data-habit="agua"]');
+  await tap('[data-habit="creatina"]');
   await tap('[data-habit="sueno"]');
   await tap('.sheet [data-h="7.5"]');
   await tap('[data-habit="entreno"]');
@@ -85,7 +88,7 @@ await check('marcar el lunes entero lleva 10 toques o menos', async () => {
   await page.locator('#w-in').fill('124,6');
   await tap('.sheet [data-save]');
   await page.waitForTimeout(400);
-  assert((await page.locator('.ring-center strong').textContent()) === '6/6', 'anillo 6/6');
+  assert((await page.locator('.ring-center strong').textContent()) === '7/7', 'anillo 7/7');
   assert(taps <= 10, `toques: ${taps}`);
   assert(/Día completo/.test(await page.locator('.ring-center').textContent()), 'día completo');
   assert((await page.locator('.streak .num').textContent()) === '1', 'racha 1');
@@ -95,7 +98,7 @@ await check('marcar el lunes entero lleva 10 toques o menos', async () => {
 await check('los datos siguen al recargar', async () => {
   await page.reload();
   await page.locator('.habit').first().waitFor();
-  assert((await page.locator('.ring-center strong').textContent()) === '6/6', 'anillo tras recargar');
+  assert((await page.locator('.ring-center strong').textContent()) === '7/7', 'anillo tras recargar');
   assert(/124,6 kg/.test(await page.locator('[data-habit="peso"]').textContent()), 'peso tras recargar');
 });
 

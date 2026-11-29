@@ -52,7 +52,7 @@ test('la compra inicial suma 58,83 €', () => {
 
 test('datos del plan por defecto', () => {
   assert.deepEqual(DEFAULTS, { startDate: '2026-11-30', weeks: 26, goal: 100 });
-  assert.equal(HABITS.length, 7);
+  assert.equal(HABITS.length, 8);
   assert.equal(ROUTINES[4].exercises.length, 6);
   assert.equal(RUN_PLAN.length, 5);
 });

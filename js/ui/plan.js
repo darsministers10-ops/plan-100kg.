@@ -2,7 +2,7 @@
 import { state } from '../state.js';
 import { menuFor, runFor } from '../rules.js';
 import { todayKey, addDays, weekday, planWeek, dayLetter, dayName, fmtNum, weekStart, diffDays } from '../dates.js';
-import { DAY_PLAN, ROUTINES, GYM_NOTES, RUN_PLAN, RUN_NOTES, COOKING } from '../plan-data.js';
+import { DAY_PLAN, ROUTINES, GYM_NOTES, RUN_PLAN, RUN_NOTES, COOKING, CREATINE } from '../plan-data.js';
 import { esc } from './html.js';
 
 let selected = null;
@@ -65,6 +65,7 @@ export function renderPlan(root, app) {
         <div><b>${menu.totals.g}</b><span>grasa (g)</span></div>
       </div>
       <p class="muted small" style="margin-top:8px">Valores aproximados. Martes, viernes y sábado llevan el extra de trabajo.</p>
+      <div class="note" style="margin-top:12px">${esc(CREATINE)}</div>
     </section>
     <section class="card">
       <h2>Cocina</h2>
